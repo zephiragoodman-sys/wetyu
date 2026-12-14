@@ -1,4 +1,4 @@
-// Generates the app icons from one SVG: a sun-and-moon mark on dusty rose.
+// Generates the app icons from one SVG: a sun-and-moon mark in moss ink on herbarium paper.
 import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -12,16 +12,16 @@ const mark = (scale) => {
     return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
   }).join('');
   return `<g transform="${t}">
-    <g stroke="#fbf6f2" stroke-width="22" stroke-linecap="round">${rays}</g>
-    <circle cx="210" cy="256" r="92" fill="#fbf6f2"/>
-    <circle cx="330" cy="236" r="96" fill="#a8405f"/>
-    <circle cx="330" cy="236" r="80" fill="#f3d6de"/>
-    <circle cx="370" cy="206" r="74" fill="#a8405f"/>
+    <g stroke="#4a6138" stroke-width="22" stroke-linecap="round">${rays}</g>
+    <circle cx="210" cy="256" r="92" fill="#4a6138"/>
+    <circle cx="330" cy="236" r="96" fill="#f1e9d6"/>
+    <circle cx="330" cy="236" r="80" fill="#c98a8f"/>
+    <circle cx="370" cy="206" r="74" fill="#f1e9d6"/>
   </g>`;
 };
 
 const svg = (scale, rounded) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" ${rounded ? 'rx="112"' : ''} fill="#a8405f"/>
+  <rect width="512" height="512" ${rounded ? 'rx="112"' : ''} fill="#f1e9d6"/>
   ${mark(scale)}
 </svg>`;
 

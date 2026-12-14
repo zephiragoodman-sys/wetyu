@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { DAY_NAMES, IRRITATION_ACTIVE_TYPES, nightIds, resolve } from '../engine/engine';
 import type { SkinFeel, TimeOfDay } from '../engine/types';
 import { engine, isoDate, newId, THEME_COLORS, todayKey, useStore } from '../store';
-import { Card, Moon, RoutineResultView, Segmented, Sun } from '../ui';
+import { Card, Moon, RoutineResultView, Segmented, Sprig, Sun } from '../ui';
 
 export function defaultTime(now = new Date()): TimeOfDay {
   return now.getHours() < 15 ? 'am' : 'pm';
@@ -72,6 +72,8 @@ export function Today() {
   return (
     <div class="screen">
       <Card class="greeting">
+        <Sprig />
+        <p class="label-no">Specimen of the day · No. {String(Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86_400_000)).padStart(3, '0')}</p>
         <div class="greet-row">
           <span class="greet-icon">{time === 'am' ? <Sun /> : <Moon />}</span>
           <div>

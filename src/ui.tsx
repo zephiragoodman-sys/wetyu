@@ -8,7 +8,7 @@ export function Dot({ type }: { type: string }) {
 
 export function Banner({ level, children }: { level: LevelKey; children: ComponentChildren }) {
   return (
-    <div class="verdict" style={{ background: rules.levels[level].color }} role="status">
+    <div class="verdict" style={{ "--verdict-color": rules.levels[level].color, borderColor: rules.levels[level].color, outlineColor: rules.levels[level].color }} role="status">
       {children}
     </div>
   );
@@ -66,7 +66,7 @@ export function StepList({
         const inner = (
           <>
             <span class="step-num" aria-hidden="true">
-              {checked?.has(p.id) ? '✓' : i + 1}
+              {checked?.has(p.id) ? '✓' : <><i>No.</i> {i + 1}</>}
             </span>
             <Dot type={p.type} />
             <span class="step-text">
@@ -172,4 +172,23 @@ export function Card({ children, class: cls = '' }: { children: ComponentChildre
 
 export function toggleIn(list: string[], id: string): string[] {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+}
+
+/** A pressed sprig, drawn in ink. Decorative. */
+export function Sprig({ class: cls = 'sprig' }: { class?: string }) {
+  return (
+    <svg class={cls} viewBox="0 0 120 160" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M62 156C58 120 60 80 70 40 74 26 80 14 88 4" />
+      <path d="M64 128c-14-2-28-10-36-24 14-2 28 6 36 24z" fill="var(--leaf)" />
+      <path d="M64 128c-8-6-16-16-20-24" />
+      <path d="M63 104c12-4 26-14 32-28-14 0-28 10-32 28z" fill="var(--leaf-2)" />
+      <path d="M63 104c6-8 14-18 22-24" />
+      <path d="M66 78c-14-4-24-14-28-28 14 2 26 12 28 28z" fill="var(--leaf)" />
+      <path d="M66 78c-8-8-14-18-18-24" />
+      <path d="M71 54c10-6 20-18 22-30-12 2-22 14-22 30z" fill="var(--leaf-2)" />
+      <path d="M71 54c4-8 10-18 16-24" />
+      <circle cx="88" cy="6" r="4" fill="var(--bloom)" />
+      <circle cx="80" cy="14" r="3" fill="var(--bloom)" />
+    </svg>
+  );
 }
