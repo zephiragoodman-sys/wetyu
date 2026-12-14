@@ -1,0 +1,68 @@
+{
+  "_about": "Canonical rule data. The app's rules engine must read from this file. Do not invent new pair rules; unknown active pairs must return 'unk'.",
+  "types": {
+    "cln":  { "name": "Cleanser",                         "color": "#b4b4c4", "order": 0, "active": false, "time": "any" },
+    "acid": { "name": "Exfoliating acid (AHA, BHA, PHA)", "color": "#3fa89d", "order": 1, "active": true,  "time": "pm-preferred", "timeNote": "Usually used at night.", "tip": "Follow with a hydrating step." },
+    "vitc": { "name": "Vitamin C",                        "color": "#f2b23a", "order": 2, "active": true,  "time": "am-preferred", "timeNote": "Usually used in the morning.", "tip": "Let it dry before the next step." },
+    "ret":  { "name": "Retinoid",                         "color": "#8d7bd6", "order": 3, "active": true,  "time": "pm-only", "timeNote": "Night only. Sunlight breaks down tretinoin.", "tip": "Pea-sized, on dry skin." },
+    "aza":  { "name": "Azelaic acid",                     "color": "#ef9a72", "order": 3, "active": true,  "time": "any", "timeNote": "Fine morning or night; prescription labeling is twice daily.", "tip": "On dry skin." },
+    "bpo":  { "name": "Benzoyl peroxide",                 "color": "#dd6f78", "order": 3, "active": true,  "time": "any" },
+    "pep":  { "name": "Copper peptides",                  "color": "#c58bb5", "order": 4, "active": true,  "time": "any" },
+    "nia":  { "name": "Niacinamide",                      "color": "#5f9ede", "order": 4, "active": true,  "time": "any" },
+    "hyd":  { "name": "Hydrating serum or eye cream",     "color": "#93c4e4", "order": 5, "active": false, "time": "any" },
+    "oth":  { "name": "Other",                            "color": "#b8b0aa", "order": 6, "active": false, "time": "any", "unknownWithActives": true },
+    "bar":  { "name": "Moisturizer or barrier cream",     "color": "#d6bd9b", "order": 7, "active": false, "time": "any" },
+    "spf":  { "name": "Sunscreen",                        "color": "#f5cf4f", "order": 9, "active": false, "time": "am-only", "timeNote": "Daytime only.", "tip": "Last step of the morning." }
+  },
+  "levels": {
+    "ok":    { "label": "Fine together",          "color": "#2e8a66", "severity": 0 },
+    "unk":   { "label": "I don't know",           "color": "#7c7478", "severity": 1 },
+    "care":  { "label": "Use with care",          "color": "#b9801a", "severity": 2 },
+    "split": { "label": "Different times of day", "color": "#5d61c9", "severity": 3 },
+    "night": { "label": "Different nights",       "color": "#7d68c9", "severity": 3 },
+    "no":    { "label": "Don't combine",          "color": "#bf3f4c", "severity": 4 }
+  },
+  "pairs": [
+    { "a": "ret",  "b": "ret",  "level": "no",    "title": "Pick one retinoid", "detail": "Two retinoids add irritation without extra benefit. Use one and keep the other paused." },
+    { "a": "acid", "b": "ret",  "level": "night", "title": "Use on different nights", "detail": "Both are strong. Together they raise irritation and peeling, so alternate nights." },
+    { "a": "bpo",  "b": "ret",  "level": "split", "title": "Separate them", "detail": "Benzoyl peroxide can break down tretinoin and adds dryness. Benzoyl peroxide in the morning and the retinoid at night, or alternate nights." },
+    { "a": "ret",  "b": "vitc", "level": "split", "title": "Vitamin C morning, retinoid night", "detail": "Together they tend to irritate." },
+    { "a": "aza",  "b": "ret",  "level": "care",  "title": "Can share a night once skin is used to the retinoid", "detail": "Alternating nights is the gentler option." },
+    { "a": "nia",  "b": "ret",  "level": "ok",    "title": "Fine together", "detail": "Retinoid first, then niacinamide." },
+    { "a": "ret",  "b": "spf",  "level": "split", "title": "Retinoid at night, sunscreen in the morning", "detail": "Keep using sunscreen daily while on a retinoid." },
+    { "a": "acid", "b": "acid", "level": "care",  "title": "One exfoliant per routine", "detail": "Stacking acids raises irritation." },
+    { "a": "acid", "b": "vitc", "level": "split", "title": "Vitamin C morning, acid night", "detail": "Both are acidic and can sting together." },
+    { "a": "acid", "b": "bpo",  "level": "split", "title": "Separate them", "detail": "Together they tend to dry and irritate. Split by time of day or by night." },
+    { "a": "acid", "b": "aza",  "level": "care",  "title": "Better on different nights", "detail": "Both exfoliate. Some skin tolerates them together, but apart is safer." },
+    { "a": "acid", "b": "nia",  "level": "ok",    "title": "Fine together", "detail": "Acid first, then niacinamide." },
+    { "a": "bpo",  "b": "vitc", "level": "split", "title": "Separate them", "detail": "Benzoyl peroxide can oxidize vitamin C and make it less effective." },
+    { "a": "bpo",  "b": "nia",  "level": "ok",    "title": "Fine together", "detail": "Niacinamide can help with the dryness." },
+    { "a": "aza",  "b": "bpo",  "level": "care",  "title": "Can be combined, but drying", "detail": "These are often used together for acne. Add a moisturizer and watch for dryness." },
+    { "a": "nia",  "b": "vitc", "level": "ok",    "title": "Fine together", "detail": "The old warning about these two does not hold for normal skincare use. Vitamin C first." },
+    { "a": "aza",  "b": "vitc", "level": "ok",    "title": "Fine together", "detail": "Vitamin C first, let it dry, then azelaic acid." },
+    { "a": "aza",  "b": "nia",  "level": "ok",    "title": "Fine together", "detail": "Azelaic acid first, then niacinamide." },
+    { "a": "pep",  "b": "vitc", "level": "care",  "title": "Usually kept apart", "detail": "A common precaution with copper peptides. The evidence is limited." },
+    { "a": "acid", "b": "pep",  "level": "care",  "title": "Usually kept apart", "detail": "A common precaution with copper peptides. The evidence is limited." }
+  ],
+  "fallbacks": {
+    "sameActive":       { "level": "care", "title": "Doubled up", "detail": "Two products with the same active. One is usually enough." },
+    "otherWithActive":  { "level": "unk",  "title": "No rule for this pairing", "detail": "The type is 'Other', so it can't be checked. Set a type, check the labels, or ask a pharmacist." },
+    "unknownActives":   { "level": "unk",  "title": "I don't know of a firm rule", "detail": "Patch test first, or ask your dermatologist or pharmacist." },
+    "default":          { "level": "ok",   "title": "Fine together", "detail": "Thinner products first, thicker ones after." }
+  },
+  "typeGuessKeywords": [
+    ["spf",  "spf|sunscreen|sunblock|sun cream"],
+    ["cln",  "cleanser|cleansing|face wash|\\bwash\\b"],
+    ["ret",  "tretinoin|retin|adapalene|differin|tazarotene|trifarotene|a313|retinal|retinyl"],
+    ["bpo",  "benzoyl|\\bbpo\\b"],
+    ["aza",  "azelaic"],
+    ["vitc", "vitamin c|vit c|ascorbic|\\bvc\\b"],
+    ["acid", "\\baha\\b|\\bbha\\b|\\bpha\\b|glycolic|lactic|salicylic|mandelic|gluconolactone|peel|exfoliat"],
+    ["pep",  "copper|ghk"],
+    ["nia",  "niacinamide"],
+    ["hyd",  "hyaluronic|serum|essence|\\beye\\b"],
+    ["bar",  "cream|gel|moistur|lotion|balm|cicalfate|ceramide|cica"]
+  ],
+  "sunscreenReminder": "Wear sunscreen every morning while using retinoids or acids.",
+  "disclaimer": "General skincare guidance, not medical advice. Your prescriber's tretinoin instructions take priority."
+}

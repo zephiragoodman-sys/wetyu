@@ -1,0 +1,30 @@
+{
+  "products": [
+    { "id": "p1",  "name": "COSRX low pH cleanser",                   "type": "cln",  "paused": false },
+    { "id": "p2",  "name": "Trader Joe's vitamin C serum",            "type": "vitc", "paused": false },
+    { "id": "p3",  "name": "Trader Joe's hyaluronic serum",           "type": "hyd",  "paused": false },
+    { "id": "p4",  "name": "Trader Joe's eye cream",                  "type": "hyd",  "paused": false, "orderOverride": 5.5 },
+    { "id": "p5",  "name": "Illiyoon Ceramide Ato Soothing Gel",      "type": "bar",  "paused": false },
+    { "id": "p6",  "name": "Round Lab Birch Juice sunscreen SPF 50+", "type": "spf",  "paused": false },
+    { "id": "p7",  "name": "Tretinoin 0.025%",                        "type": "ret",  "paused": false, "note": "Pea-sized, on dry skin. Prescription." },
+    { "id": "p8",  "name": "Anua azelaic acid",                       "type": "aza",  "paused": false, "note": "On dry skin." },
+    { "id": "p9",  "name": "Good Molecules niacinamide",              "type": "nia",  "paused": false },
+    { "id": "p10", "name": "Some By Mi AHA BHA PHA toner",            "type": "acid", "paused": false },
+    { "id": "p11", "name": "Avène Cicalfate",                         "type": "bar",  "paused": false, "orderOverride": 8, "note": "Last layer. Also for dry or irritated skin." },
+    { "id": "p12", "name": "Hyaluronic healing cream",                "type": "bar",  "paused": false, "note": "For dry or irritated skin." },
+    { "id": "p13", "name": "Adapalene 0.1%",                          "type": "ret",  "paused": true,  "note": "Paused while using tretinoin." },
+    { "id": "p14", "name": "A313",                                    "type": "ret",  "paused": true,  "note": "Paused while using tretinoin." }
+  ],
+  "morning": ["p1", "p2", "p3", "p4", "p5", "p6"],
+  "nightAlways": { "first": ["p1"], "last": ["p5"] },
+  "week": {
+    "sun": { "theme": "rest", "label": "Rest night",            "products": ["p11"], "note": "Avène Cicalfate as the last layer" },
+    "mon": { "theme": "ret",  "label": "Tretinoin",             "products": ["p7"] },
+    "tue": { "theme": "aza",  "label": "Azelaic + niacinamide", "products": ["p8", "p9"] },
+    "wed": { "theme": "ret",  "label": "Tretinoin",             "products": ["p7"] },
+    "thu": { "theme": "aza",  "label": "Azelaic + niacinamide", "products": ["p8", "p9"] },
+    "fri": { "theme": "ret",  "label": "Tretinoin",             "products": ["p7"] },
+    "sat": { "theme": "acid", "label": "Exfoliating toner",     "products": ["p10", "p3"] }
+  },
+  "irritationFallback": ["p11", "p12"]
+}
