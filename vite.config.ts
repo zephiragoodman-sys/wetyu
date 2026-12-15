@@ -29,7 +29,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Canopy (the home dashboard in public/canopy/) is a separate app with its own service worker.
+        globIgnores: ['canopy/**'],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\/canopy\//],
       },
     }),
   ],
