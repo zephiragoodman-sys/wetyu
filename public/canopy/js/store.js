@@ -19,7 +19,7 @@
   function defaults() {
     const now = new Date();
     return {
-      settings: { name: '', city: '', units: 'f', samples: true, hiddenSamples: [], cards: { places: true, inbox: false, news: true, goals: true }, targets: { water: 8, vitamins: 1, exercise: 30, steps: 10000 } },
+      settings: { name: '', city: '', units: 'f', samples: true, hiddenSamples: [], cards: { places: true, inbox: false, news: true, goals: false }, targets: { water: 8, vitamins: 1, exercise: 30, steps: 10000 } },
       habits: {},   // { 'YYYY-MM-DD': { water: 3, vitamins: 1, exercise: 20, steps: 6500 } }
       events: [],   // { id, title, start: ISO, end: ISO, who }
       places: [

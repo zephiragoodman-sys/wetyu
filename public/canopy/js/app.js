@@ -3,6 +3,7 @@
   'use strict';
   const S = window.Store;
   S.load();
+  { const st = S.get().settings; if (st.layoutV !== 2) { st.cards.goals = false; st.layoutV = 2; S.save(); } } // Goals card off by request
   S.pruneEvents();
 
   const $ = (sel) => document.querySelector(sel);
@@ -197,6 +198,7 @@
       </div>`;
     }).join('');
     renderStreaks();
+    $('#mini-rings').innerHTML = S.HABITS.map((h) => ring(S.progress(h.id), h.color, 18)).join('');
     if (sphere) sphere.setLevels(Object.fromEntries(S.HABITS.map((h) => [h.id, S.progress(h.id)])));
   }
   function renderStreaks() {
@@ -450,7 +452,7 @@
     toast('I didn’t understand that. Try “water”, “steps 6500”, “exercise 20”, “vitamins” or “brief me”.', 5000);
   }
   $('#talk').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#talk-input'); runCommand(i.value); i.value = ''; });
-  $('#chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) runCommand(b.dataset.cmd); });
+  $('#open-habits').addEventListener('click', () => $('#dlg-habits').showModal());
 
   function speak(text) {
     if (!listeningUsed || !window.speechSynthesis) return;

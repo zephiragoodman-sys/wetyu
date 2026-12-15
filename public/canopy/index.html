@@ -36,6 +36,9 @@
         <div id="today-line" class="today-line"></div>
         <div id="tomorrow-line" class="tomorrow-line"></div>
       </div>
+      <button id="open-habits" class="habits-btn" title="Habits">
+        <span class="mini-rings" id="mini-rings"></span><span>Habits</span>
+      </button>
       <button id="open-settings" class="icon-btn settings-btn" title="Settings" aria-label="Settings">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
       </button>
@@ -85,15 +88,6 @@
           </button>
           <input id="talk-input" autocomplete="off" placeholder="Type or say: “water”, “steps 6500”, “exercise 20”, “vitamins”" aria-label="Command">
         </form>
-        <div class="chips" id="chips">
-          <button class="chip" data-cmd="water">+1 water</button>
-          <button class="chip" data-cmd="steps +1000">+1,000 steps</button>
-          <button class="chip" data-cmd="exercise 10">+10 min exercise</button>
-          <button class="chip" data-cmd="brief">Brief me</button>
-        </div>
-
-        <div class="habits" id="habits"></div>
-        <div class="streaks" id="streaks"></div>
       </section>
 
       <!-- Right column -->
@@ -155,6 +149,15 @@
         <span class="spacer"></span>
         <button value="cancel" class="btn ghost" formnovalidate>Cancel</button><button value="ok" class="btn">Save</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-habits" class="dlg habits-dlg">
+    <form method="dialog">
+      <div class="dlg-head"><h2>Today’s habits</h2><button value="close" class="icon-btn" aria-label="Close">×</button></div>
+      <div class="habits" id="habits"></div>
+      <h3>Streaks</h3>
+      <div class="streaks" id="streaks"></div>
     </form>
   </dialog>
 

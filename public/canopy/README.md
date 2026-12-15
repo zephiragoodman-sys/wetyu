@@ -1,6 +1,6 @@
 # Canopy: my home dashboard
 
-A personal dashboard for my Mac: today's time and weather, what's next on my calendar, my daily habits, goal countdowns, and science news (NPR first, then The New York Times). The glowing network in the middle is the "neural canopy": each habit owns a color, and its part of the sphere glows brighter as I make progress that day.
+A personal dashboard for my Mac: today's time and weather, what's next on my calendar, my favorite places, my daily habits, and science news (NPR first, then The New York Times). The glowing network in the middle is the "neural canopy": each habit owns a color, and its part of the sphere glows brighter as I make progress that day.
 
 Everything I enter is saved **only in this browser on this Mac**. There are no accounts and nothing is sent to a server.
 
@@ -12,7 +12,9 @@ Everything I enter is saved **only in this browser on this Mac**. There are no a
 - The greeting changes with the time of day. Put your name in **Settings** (the gear, top right).
 - Weather comes from Open-Meteo (free, no account). The first time, your browser asks to use your location. If you'd rather not, type a city in **Settings**.
 
-### Habits (bottom of the middle)
+### Habits (the **Habits** button, top right)
+The four small rings on the button show today's progress at a glance. Click it to open the habit panel.
+
 | Habit | How to log it |
 |---|---|
 | Water | Tap **+** for each glass. Target: 8 glasses. |
@@ -52,7 +54,7 @@ The microphone uses the browser's built-in speech recognition, which Safari and 
 - Hours are what you type in: they don't update by themselves if a place changes its schedule.
 
 ### Choosing which cards show
-**Settings → Cards to show** turns Favorite places, Inbox, News and Goals on or off.
+**Settings → Cards to show** turns Favorite places, Inbox, News and Goals on or off (Inbox and Goals start off).
 
 ### Inbox
 Off by default (turn it on in Settings). Sample only for now. The buttons open Gmail and Google Calendar in a new tab.
@@ -63,8 +65,7 @@ Off by default (turn it on in Settings). Sample only for now. The buttons open G
 - It refreshes every 30 minutes; **Refresh** forces it.
 
 ### Goals
-- **+ Add goal**, give it a name and a date. The ring shows how much time is left, and the number is days to go.
-- Click a goal to edit or delete it.
+Hidden by default. If you ever want countdown rings back, turn on **Goals** in **Settings → Cards to show**.
 
 ### Back up your data
 **Settings → Download backup** saves a small file. **Restore backup** loads it back (for example on a new Mac or another browser).
