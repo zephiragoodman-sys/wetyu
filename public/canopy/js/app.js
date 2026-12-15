@@ -368,35 +368,6 @@
     rec.start();
   });
 
-  // ---------- Background ferns ----------
-  function drawFerns() {
-    const svg = $('#ferns');
-    const frond = (x, y, len, angle, flip) => {
-      let d = '', leaves = '';
-      const pts = [];
-      for (let i = 0; i <= 40; i++) {
-        const t = i / 40, a = angle + flip * t * 0.9;
-        const px = x + Math.sin(a) * len * t, py = y - Math.cos(a) * len * t;
-        pts.push([px, py, a]);
-      }
-      d = 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
-      for (let i = 3; i < 40; i += 2) {
-        const [px, py, a] = pts[i]; const l = (1 - i / 40) * len * 0.16 + 4;
-        for (const s of [-1, 1]) {
-          const la = a + s * 1.15;
-          const ex = px + Math.sin(la) * l, ey = py - Math.cos(la) * l;
-          const cx1 = px + Math.sin(la - s * 0.35) * l * 0.6, cy1 = py - Math.cos(la - s * 0.35) * l * 0.6;
-          const cx2 = px + Math.sin(la + s * 0.35) * l * 0.6, cy2 = py - Math.cos(la + s * 0.35) * l * 0.6;
-          leaves += `<path d="M${px.toFixed(1)} ${py.toFixed(1)} Q${cx1.toFixed(1)} ${cy1.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} Q${cx2.toFixed(1)} ${cy2.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)}Z"/>`;
-        }
-      }
-      return `<path d="${d}" fill="none"/>${leaves}`;
-    };
-    const w = window.innerWidth, h = window.innerHeight;
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.innerHTML = `<g>${frond(-20, h + 20, h * 0.55, 0.55, 0.5)}${frond(40, h + 30, h * 0.38, 0.9, 0.35)}${frond(w + 20, h + 20, h * 0.5, -0.6, -0.45)}${frond(w + 10, -10, h * 0.3, -2.4, 0.4)}</g>`;
-  }
-
   // ---------- Boot ----------
   let sphere = null;
   function renderAll() { renderClock(); renderCalendar(); renderInbox(); renderHabits(); renderGoals(); }
@@ -404,8 +375,9 @@
   sphere = window.createSphere($('#sphere'), { groups: S.HABITS.map((h) => ({ id: h.id, color: h.color })) });
   $('#sphere-legend').innerHTML = S.HABITS.map((h) => `<span><i style="background:${h.color}"></i>${h.label}</span>`).join('');
   renderAll();
-  drawFerns();
-  window.addEventListener('resize', drawFerns);
+  const leaves = () => window.drawMonsteras($('#leaves'));
+  leaves();
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(leaves, 150); });
   loadWeather();
   loadNews(false);
 

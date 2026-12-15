@@ -40,13 +40,13 @@
       const r = Math.pow(rand(), 0.55); // denser toward the middle, like a seed head
       nodes.push({
         x: (x / len) * r, y: (y / len) * r, z: (z / len) * r,
-        g: gi, size: 0.6 + Math.pow(rand(), 6) * 3.2, tw: rand() * TAU,
+        g: gi, size: 0.4 + Math.pow(rand(), 5) * 2.2, tw: rand() * TAU,
       });
     }
     // A bright core.
     for (let i = 0; i < 40; i++) {
       const a = rand() * TAU, b = Math.acos(rand() * 2 - 1), r = rand() * 0.18;
-      nodes.push({ x: Math.sin(b) * Math.cos(a) * r, y: Math.cos(b) * r, z: Math.sin(b) * Math.sin(a) * r, g: groups.length, size: 0.8 + rand() * 1.4, tw: rand() * TAU });
+      nodes.push({ x: Math.sin(b) * Math.cos(a) * r, y: Math.cos(b) * r, z: Math.sin(b) * Math.sin(a) * r, g: groups.length, size: 0.6 + rand() * 1.0, tw: rand() * TAU });
     }
 
     // Threads: each node links to its nearest neighbours.
@@ -73,9 +73,9 @@
       const s = document.createElement('canvas'); s.width = s.height = 64;
       const c = s.getContext('2d'); const [r, gg, b] = hexToRgb(g.color);
       const grd = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grd.addColorStop(0, `rgba(255,255,255,1)`);
-      grd.addColorStop(0.12, `rgba(${r},${gg},${b},0.95)`);
-      grd.addColorStop(0.4, `rgba(${r},${gg},${b},0.25)`);
+      grd.addColorStop(0, `rgba(${r},${gg},${b},0.9)`);
+      grd.addColorStop(0.3, `rgba(${r},${gg},${b},0.3)`);
+      grd.addColorStop(0.6, `rgba(${r},${gg},${b},0.06)`);
       grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
       c.fillStyle = grd; c.fillRect(0, 0, 64, 64);
       return s;
@@ -137,7 +137,7 @@
       }
       // Core glow.
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.9);
-      core.addColorStop(0, 'rgba(245, 214, 150, 0.20)'); core.addColorStop(0.5, 'rgba(180, 150, 100, 0.05)'); core.addColorStop(1, 'rgba(0,0,0,0)');
+      core.addColorStop(0, 'rgba(245, 214, 150, 0.10)'); core.addColorStop(0.5, 'rgba(180, 150, 100, 0.03)'); core.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(cx, cy, R * 0.9, 0, TAU); ctx.fill();
       ctx.restore();
 
@@ -154,7 +154,7 @@
 
       ctx.globalCompositeOperation = 'lighter';
       // Threads.
-      ctx.lineWidth = 0.6;
+      ctx.lineWidth = 0.7;
       for (const [a, b] of edges) {
         const pa = P[a], pb = P[b];
         const depth = 1 - ((pa[2] + pb[2]) / 2 + 1) / 2; // 1 = front
@@ -169,9 +169,18 @@
         const n = nodes[i], p = P[i];
         const depth = 1 - (p[2] + 1) / 2;
         const lv = level[n.g];
-        const s = (n.size * 2.2 + 1.2) * p[3] * (0.8 + 0.2 * Math.sin(tw + n.tw)) * (0.6 + lv * 0.6);
-        ctx.globalAlpha = Math.min(1, (0.25 + depth * 0.75) * (0.35 + lv * 0.8));
-        ctx.drawImage(sprites[n.g], p[0] - s * 2, p[1] - s * 2, s * 4, s * 4);
+        // Crisp points: a solid dot, a bright pin-sharp center, and only a faint tight halo on the larger ones.
+        const s = (0.7 + n.size * 0.9) * p[3] * (0.9 + 0.1 * Math.sin(tw + n.tw)) * (0.75 + lv * 0.35);
+        const c = rgb[n.g];
+        const a = Math.min(1, (0.3 + depth * 0.7) * (0.45 + lv * 0.7));
+        if (n.size > 1.4) {
+          ctx.globalAlpha = a * 0.35;
+          ctx.drawImage(sprites[n.g], p[0] - s * 3, p[1] - s * 3, s * 6, s * 6);
+        }
+        ctx.globalAlpha = a;
+        ctx.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`;
+        ctx.beginPath(); ctx.arc(p[0], p[1], s, 0, TAU); ctx.fill();
+        if (s > 1.3) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(p[0], p[1], s * 0.45, 0, TAU); ctx.fill(); }
       }
       // Pulses travelling along threads.
       if (!reduced && Math.random() < 0.08 && pulses.length < 40) {
@@ -184,7 +193,7 @@
         const pa = P[pu.e[0]], pb = P[pu.e[1]];
         const x = pa[0] + (pb[0] - pa[0]) * pu.t, y = pa[1] + (pb[1] - pa[1]) * pu.t;
         ctx.globalAlpha = Math.sin(pu.t * Math.PI);
-        ctx.drawImage(sprites[pu.gi], x - 7, y - 7, 14, 14);
+        const pc = rgb[pu.gi]; ctx.fillStyle = `rgb(${pc[0]},${pc[1]},${pc[2]})`; ctx.beginPath(); ctx.arc(x, y, 1.6, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 0.8, 0, TAU); ctx.fill();
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';

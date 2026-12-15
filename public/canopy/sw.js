@@ -1,6 +1,6 @@
 // Keeps Canopy opening instantly and offline. News, weather and fonts always try the network first.
-const VERSION = 'canopy-v1';
-const SHELL = ['./', 'index.html', 'styles.css', 'js/store.js', 'js/sphere.js', 'js/news.js', 'js/app.js', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const VERSION = 'canopy-v2';
+const SHELL = ['./', 'index.html', 'styles.css', 'js/store.js', 'js/sphere.js', 'js/monstera.js', 'js/news.js', 'js/app.js', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
