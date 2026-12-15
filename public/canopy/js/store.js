@@ -19,9 +19,14 @@
   function defaults() {
     const now = new Date();
     return {
-      settings: { name: '', city: '', units: 'f', samples: true, targets: { water: 8, vitamins: 1, exercise: 30, steps: 10000 } },
+      settings: { name: '', city: '', units: 'f', samples: true, hiddenSamples: [], cards: { places: true, inbox: false, news: true, goals: true }, targets: { water: 8, vitamins: 1, exercise: 30, steps: 10000 } },
       habits: {},   // { 'YYYY-MM-DD': { water: 3, vitamins: 1, exercise: 20, steps: 6500 } }
       events: [],   // { id, title, start: ISO, end: ISO, who }
+      places: [
+        { id: 'p1', name: 'Wayfarer', where: 'Wayfarer Bread & Pastry, La Jolla, San Diego', hours: {} },
+        { id: 'p2', name: 'Juan Jasper', where: 'Juan Jasper Kitchen & Wine, San Diego', hours: {} },
+        { id: 'p3', name: 'Gooseberries', where: 'Gooseberries Kafe, San Diego', hours: {} },
+      ],
       goals: [
         { id: 'g1', title: 'New Year', note: 'Jan 1', date: `${now.getFullYear() + 1}-01-01`, created: dayKey(now) },
         { id: 'g2', title: '30 days of 10k steps', note: 'Edit me', date: dayKey(addDays(now, 30)), created: dayKey(now) },
@@ -34,6 +39,7 @@
     const out = { ...base, ...saved };
     out.settings = { ...base.settings, ...(saved.settings || {}) };
     out.settings.targets = { ...base.settings.targets, ...((saved.settings || {}).targets || {}) };
+    out.settings.cards = { ...base.settings.cards, ...((saved.settings || {}).cards || {}) };
     return out;
   }
 
@@ -73,6 +79,15 @@
     while (met(id, dayKey(d)) && n < 3650) { n++; d = addDays(d, -1); }
     return n;
   }
+  function bestStreak(id) {
+    const keys = Object.keys(get().habits).filter((k) => met(id, k)).sort();
+    let best = 0, run = 0, prev = null;
+    for (const k of keys) {
+      run = prev && dayKey(addDays(parseDay(prev), 1)) === k ? run + 1 : 1;
+      best = Math.max(best, run); prev = k;
+    }
+    return best;
+  }
   function lastDays(id, count = 7, today = new Date()) {
     const out = [];
     for (let i = count - 1; i >= 0; i--) { const d = addDays(today, -i); out.push({ key: dayKey(d), met: met(id, dayKey(d)), p: progress(id, dayKey(d)) }); }
@@ -93,10 +108,18 @@
   }
   function allEvents(now = new Date()) {
     const s = get();
-    const list = [...s.events, ...(s.settings.samples ? sampleEvents(now) : [])];
+    const hidden = new Set(s.settings.hiddenSamples || []);
+    const list = [...s.events, ...(s.settings.samples ? sampleEvents(now).filter((e) => !hidden.has(e.id)) : [])];
     return list.sort((a, b) => new Date(a.start) - new Date(b.start));
   }
   function addEvent(ev) { const s = get(); s.events.push({ id: 'e' + Date.now(), ...ev }); save(); }
+  function removeEvent(id) {
+    const s = get();
+    if (s.events.some((e) => e.id === id)) s.events = s.events.filter((e) => e.id !== id);
+    else s.settings.hiddenSamples = [...new Set([...(s.settings.hiddenSamples || []), id])];
+    save();
+  }
+  function updateEvent(id, patch) { const s = get(); const e = s.events.find((x) => x.id === id); if (e) Object.assign(e, patch); save(); }
   function clearEvents() { get().events = []; save(); }
   function pruneEvents(now = new Date()) {
     const s = get(); const cut = addDays(now, -2);
@@ -121,6 +144,29 @@
     const total = Math.max(1, Math.round((parseDay(goal.date) - parseDay(goal.created || dayKey(today))) / 86400000));
     return Math.max(0, Math.min(1, daysLeft(goal, today) / total));
   }
+
+  // ---- Favorite places ----
+  // hours: { 0..6 (Sun..Sat): [ 'HH:MM', 'HH:MM' ] | 'closed' }. Missing day = unknown.
+  const toMin = (hm) => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+  function placeStatus(place, now = new Date()) {
+    const day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+    const today = place.hours && place.hours[day];
+    const yest = place.hours && place.hours[(day + 6) % 7];
+    // Still open from last night (closing after midnight)?
+    if (Array.isArray(yest) && toMin(yest[1]) <= toMin(yest[0]) && mins < toMin(yest[1])) return { state: 'open', closes: yest[1] };
+    if (today === undefined || today === null || today === '') return { state: 'unknown' };
+    if (today === 'closed') return { state: 'closed-today' };
+    const o = toMin(today[0]); let c = toMin(today[1]); if (c <= o) c += 24 * 60;
+    if (mins < o) return { state: 'later', opens: today[0], closes: today[1] };
+    if (mins < c) return { state: 'open', closes: today[1] };
+    return { state: 'closed-now', opened: today[0], closed: today[1] };
+  }
+  function upsertPlace(p) {
+    const s = get(); const i = s.places.findIndex((x) => x.id === p.id);
+    if (i >= 0) s.places[i] = { ...s.places[i], ...p }; else s.places.push({ id: 'p' + Date.now(), hours: {}, ...p });
+    save();
+  }
+  function deletePlace(id) { const s = get(); s.places = s.places.filter((p) => p.id !== id); save(); }
 
   // ---- Commands typed or spoken in the bar ----
   const NUM_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, a: 1, an: 1 };
@@ -153,7 +199,8 @@
 
   root.Store = {
     HABITS, dayKey, addDays, parseDay, load, save, get, replaceAll,
-    dayHabits, setHabit, bumpHabit, target, progress, streak, lastDays,
+    dayHabits, setHabit, bumpHabit, target, progress, streak, bestStreak, lastDays,
+    placeStatus, upsertPlace, deletePlace, removeEvent, updateEvent,
     allEvents, addEvent, clearEvents, pruneEvents, sampleEvents,
     upsertGoal, deleteGoal, daysLeft, ringLeft, parseCommand,
   };

@@ -94,7 +94,7 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4.2vw, 
 
 /* Center */
 .center { align-items: center; justify-content: flex-start; gap: 14px; }
-.sphere-wrap { position: relative; width: 100%; height: clamp(280px, calc(100vh - 480px), 600px); }
+.sphere-wrap { position: relative; width: 100%; height: clamp(260px, calc(100vh - 580px), 560px); }
 #sphere { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #sphere:active { cursor: grabbing; }
 .sphere-legend { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 18px; font-size: 13px; color: var(--ink-2); pointer-events: none; }
@@ -202,3 +202,51 @@ h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4.2vw, 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 .habit-controls .hb { flex: 1 1 30px; }
 .habit-controls .steps-in { flex: 3 1 60px; font-size: 14px; }
+
+/* Editable Next up */
+.nu-title { display: flex; align-items: center; gap: 8px; }
+.nu-edit { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: left; }
+.nu-edit:hover { color: var(--gold); }
+.x { background: none; border: 0; color: var(--ink-3); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 6px; opacity: 0; transition: opacity 0.15s; }
+.nu-title:hover .x, .event-list li:hover .x, .x:focus-visible { opacity: 1; }
+.x:hover { color: #e3988f; background: rgba(255,255,255,0.05); }
+.event-list li { align-items: center; }
+.ev { flex: 1; display: flex; gap: 14px; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; min-width: 0; }
+.ev:hover .ev-t { color: var(--gold); }
+.ev-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: none) { .x { opacity: 0.6; } }
+
+/* Places */
+.places { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.places li { display: grid; grid-template-columns: 10px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; }
+.places .dot { grid-row: 1 / 3; width: 9px; height: 9px; border-radius: 50%; background: var(--ink-3); }
+.dot.open { background: var(--moss); box-shadow: 0 0 8px var(--moss); }
+.dot.later { background: var(--gold); }
+.dot.closed { background: #b5695f; }
+.place-name { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; cursor: pointer; text-align: left; }
+.place-name:hover { color: var(--gold); }
+.place-status { grid-column: 2; font-size: 13px; color: var(--ink-2); }
+.place-status.open { color: var(--moss); }
+.place-status.unknown { color: var(--ink-3); }
+.maps { grid-column: 3; grid-row: 1 / 3; font-size: 12.5px; color: var(--ink-3); text-decoration: none; border: 1px solid var(--card-line); border-radius: 999px; padding: 4px 10px; }
+.maps:hover { color: var(--gold); border-color: rgba(227,192,127,.4); }
+.hours { display: grid; gap: 6px; margin-bottom: 6px; }
+.hrow { display: flex; align-items: center; gap: 8px; }
+.hrow .dname { width: 36px; color: var(--ink-2); font-size: 13px; }
+.hrow input[type=time] { width: 130px; }
+.hrow label.check { margin: 0 0 0 6px; flex: none; font-size: 13px; }
+.row.checks label.check { flex: none; margin-right: 10px; }
+
+/* Streaks strip */
+.streaks { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.streak-cell { padding: 10px 14px; border-radius: 14px; background: rgba(255,255,255,0.025); border: 1px solid var(--card-line); }
+.streak-num { display: flex; align-items: baseline; gap: 6px; }
+.streak-num b { font-size: 22px; font-weight: 400; color: var(--c); font-variant-numeric: tabular-nums; }
+.streak-num span { font-size: 12px; color: var(--ink-2); }
+.streak-days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; margin: 6px 0 5px; }
+.streak-days i { height: 6px; border-radius: 2px; background: rgba(255,255,255,0.07); }
+.streak-days i.part { background: color-mix(in srgb, var(--c) 35%, transparent); }
+.streak-days i.on { background: var(--c); }
+.streak-best { font-size: 11.5px; color: var(--ink-3); }
+@media (max-width: 1180px) { .streaks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[hidden] { display: none !important; }

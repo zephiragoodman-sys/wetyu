@@ -56,6 +56,11 @@
           <div class="sample-note" id="cal-sample-note">Sample events. Add your own, or turn samples off in Settings.</div>
         </article>
 
+        <article class="card" id="places-card">
+          <div class="card-head"><span>Favorite places</span><button class="link-btn" id="add-place">+ Add place</button></div>
+          <ul class="places" id="places"></ul>
+        </article>
+
         <article class="card" id="inbox-card">
           <div class="card-head"><span>Inbox</span><span class="badge">Sample</span></div>
           <div class="inbox-big"><span id="inbox-count">3</span> need you</div>
@@ -88,6 +93,7 @@
         </div>
 
         <div class="habits" id="habits"></div>
+        <div class="streaks" id="streaks"></div>
       </section>
 
       <!-- Right column -->
@@ -118,7 +124,7 @@
   <!-- Dialogs -->
   <dialog id="dlg-event" class="dlg">
     <form method="dialog" id="form-event">
-      <h2>Add event</h2>
+      <h2 id="event-dlg-title">Add event</h2>
       <label>What <input name="title" required placeholder="Dentist"></label>
       <div class="row">
         <label>Day <input name="date" type="date" required></label>
@@ -126,7 +132,29 @@
         <label>Ends <input name="end" type="time"></label>
       </div>
       <label>With (optional) <input name="who" placeholder="Sam"></label>
-      <div class="dlg-actions"><button value="cancel" class="btn ghost" formnovalidate>Cancel</button><button value="ok" class="btn">Save</button></div>
+      <div class="dlg-actions">
+        <button value="delete" class="btn danger" id="event-delete" formnovalidate>Remove</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="btn ghost" formnovalidate>Cancel</button><button value="ok" class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-place" class="dlg wide">
+    <form method="dialog" id="form-place">
+      <h2 id="place-dlg-title">Place</h2>
+      <div class="row">
+        <label>Name <input name="pname" required placeholder="Wayfarer"></label>
+        <label>Search words for Maps <input name="where" placeholder="Wayfarer Bread & Pastry, La Jolla"></label>
+      </div>
+      <h3>Hours</h3>
+      <p class="muted small">Leave a day blank if you're not sure. For a place that closes after midnight, just enter the closing time (for example 1:00 AM).</p>
+      <div class="hours" id="hours-rows"></div>
+      <div class="dlg-actions">
+        <button value="delete" class="btn danger" id="place-delete" formnovalidate>Delete</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="btn ghost" formnovalidate>Cancel</button><button value="ok" class="btn">Save</button>
+      </div>
     </form>
   </dialog>
 
@@ -161,11 +189,19 @@
         <label>Steps <input name="t_steps" type="number" min="1000" max="50000" step="500"></label>
       </div>
       <label class="check"><input type="checkbox" name="samples"> Show sample calendar events</label>
+      <h3>Cards to show</h3>
+      <div class="row checks">
+        <label class="check"><input type="checkbox" name="c_places"> Favorite places</label>
+        <label class="check"><input type="checkbox" name="c_inbox"> Inbox (sample)</label>
+        <label class="check"><input type="checkbox" name="c_news"> News</label>
+        <label class="check"><input type="checkbox" name="c_goals"> Goals</label>
+      </div>
       <h3>Your data</h3>
       <p class="muted small">Everything is saved only in this browser on this Mac. Make a backup now and then.</p>
       <div class="row buttons">
         <button type="button" class="btn ghost" id="export-data">Download backup</button>
         <label class="btn ghost file-btn">Restore backup<input type="file" id="import-data" accept="application/json" hidden></label>
+        <button type="button" class="btn ghost" id="restore-samples">Bring back hidden samples</button>
         <button type="button" class="btn ghost" id="clear-events">Delete my events</button>
       </div>
       <div class="dlg-actions"><button value="cancel" class="btn ghost" formnovalidate>Cancel</button><button value="ok" class="btn">Save</button></div>

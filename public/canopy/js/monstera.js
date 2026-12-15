@@ -8,7 +8,7 @@
   const f = (n) => n.toFixed(1);
 
   // Leaf in local coordinates: petiole joins at (0,0), tip at (0,-L).
-  function leaf(id, L, seed, tone) {
+  function leaf(id, L, seed, tone, vari) {
     const r = rng(seed);
     const W = L * (0.40 + r() * 0.05); // half width
     // Blade outline (right half, then mirrored).
@@ -33,6 +33,7 @@
 
     // Splits between broad segments, veins down the middle of each segment, oval holes near the midrib.
     let cuts = '', veins = '', edges = '', bands = '';
+    const segList = [];
     const n = 5 + Math.floor(r() * 3);
     const angAt = (t) => (0.72 + (1 - t) * 0.95);           // radians from the midrib; flatter toward the base
     const pathAlong = (t, side, s0, s1, off) => {           // a curved line leaving the midrib, bowing toward the tip
@@ -57,6 +58,7 @@
         // vein + light band in the middle of the segment above this split
         const tn = i + 1 < ts.length ? ts[i + 1] : Math.min(0.97, t + 0.8 / n);
         const tv = (t + tn) / 2;
+        segList.push({ t, tn, side });
         const v = pathAlong(tv, side, 0, W * 1.08);
         const vd = `M${f(v.p0[0])} ${f(v.p0[1])} Q${f(v.c[0])} ${f(v.c[1])} ${f(v.p1[0])} ${f(v.p1[1])}`;
         veins += `<path d="${vd}"/>`;
@@ -67,9 +69,45 @@
           const at = (k) => [hv.p0[0] + (hv.c[0] - hv.p0[0]) * k * 2, hv.p0[1] + (hv.c[1] - hv.p0[1]) * k * 2];
           const h1 = at(0.12 + r() * 0.08), rot = (side * (q.a * 180 / Math.PI)) - 90 * side;
           cuts += `<ellipse cx="${f(h1[0])}" cy="${f(h1[1])}" rx="${f(L * (0.022 + r() * 0.022))}" ry="${f(L * (0.009 + r() * 0.006))}" transform="rotate(${f(rot)} ${f(h1[0])} ${f(h1[1])})"/>`;
-          if (r() < 0.4) { const h2 = at(0.3 + r() * 0.06); cuts += `<ellipse cx="${f(h2[0])}" cy="${f(h2[1])}" rx="${f(L * (0.012 + r() * 0.01))}" ry="${f(L * 0.007)}" transform="rotate(${f(rot)} ${f(h2[0])} ${f(h2[1])})"/>`; }
+          if (r() < 0.8) { const h2 = at(0.3 + r() * 0.08); cuts += `<ellipse cx="${f(h2[0])}" cy="${f(h2[1])}" rx="${f(L * (0.012 + r() * 0.01))}" ry="${f(L * 0.007)}" transform="rotate(${f(rot)} ${f(h2[0])} ${f(h2[1])})"/>`; }
         }
       });
+    }
+
+    // Variegation: Thai Constellation speckles and streaks, Albo-style cream sectors.
+    const CREAM = '#efebcf', BUTTER = '#e6df9f';
+    let speck = '', streak = '', sector = '', fleck = '';
+    const rand = (a, b) => a + r() * (b - a);
+    const inBox = () => [rand(-1.05, 1.05) * W, -L * rand(-0.1, 1.0)];
+    // Direction of the side veins at a point, so streaks run with the grain like the real leaf.
+    const grain = (x, y) => { const t = Math.max(0, Math.min(1, -y / L)), a = angAt(t), sd = x < 0 ? -1 : 1; return Math.atan2(-Math.cos(a), Math.sin(a) * sd) * 180 / Math.PI; };
+    const stroke = (x, y, len, wid) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(len)}" ry="${f(wid)}" transform="rotate(${f(grain(x, y))} ${f(x)} ${f(y)})"/>`;
+    // Thai Constellation: a dense dust of tiny cream specks, plus some bigger splashes.
+    const nSpeck = vari === 'albo' ? 200 : 900;
+    for (let i = 0; i < nSpeck; i++) {
+      const [x, y] = inBox(), rr = L * (r() < 0.8 ? rand(0.001, 0.003) : rand(0.004, 0.008));
+      speck += stroke(x, y, rr * rand(1, 2.5), rr);
+    }
+    if (vari !== 'albo') {
+      for (let i = 0; i < 26; i++) {
+        const [x, y] = inBox();
+        for (let k = 0; k < 6; k++) streak += stroke(x + rand(-1, 1) * L * 0.02, y + rand(-1, 1) * L * 0.02, L * rand(0.015, 0.05), L * rand(0.004, 0.012));
+      }
+    }
+    // Albo / half-moon: big cream zones made of many streaks that follow the veins, with green streaks left inside.
+    if (vari !== 'thai') {
+      const zones = segList.filter(() => r() < (vari === 'albo' ? 0.4 : 0.2)).map((sg) => ({ t0: sg.t - 0.02, t1: Math.min(1, sg.tn + rand(0, 0.12)), side: sg.side }));
+      if (vari === 'albo') zones.push({ t0: rand(0.45, 0.65), t1: 1.05, side: r() < 0.5 ? -1 : 1, full: true });
+      for (const z of zones) {
+        const n = z.full ? 520 : 200;
+        for (let i = 0; i < n; i++) {
+          const t = rand(z.t0, z.t1), a = angAt(Math.min(1, t)), d = W * rand(0.03, 1.6);
+          const x = Math.sin(a) * z.side * d, y = -L * t - Math.cos(a) * d;
+          sector += stroke(x, y, L * rand(0.03, 0.09), L * rand(0.008, 0.02));
+        }
+        sector += '';
+      }
+      for (let i = 0; i < 240; i++) { const [x, y] = inBox(); fleck += stroke(x, y, L * rand(0.004, 0.03), L * rand(0.0015, 0.005)); }
     }
 
     const [d1, d2, hi] = tone;
@@ -83,14 +121,24 @@
       <radialGradient id="${id}-gloss" cx="0.62" cy="0.38" r="0.32" gradientTransform="rotate(-30 0.62 0.38) scale(1 0.55)">
         <stop offset="0" stop-color="#e8ffe8" stop-opacity="0.18"/><stop offset="1" stop-color="#e8ffe8" stop-opacity="0"/>
       </radialGradient>
+      <filter id="${id}-marble" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="${(10 / L).toFixed(4)} ${(24 / L).toFixed(4)}" numOctaves="3" seed="${seed % 97}"/>
+        <feDisplacementMap in="SourceGraphic" scale="${f(L * 0.035)}" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="${id}-soft"><feTurbulence type="fractalNoise" baseFrequency="${(14 / L).toFixed(4)}" numOctaves="2" seed="${seed % 89}"/><feDisplacementMap in="SourceGraphic" scale="${f(L * 0.012)}" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="${id}-wob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="${(4 / L).toFixed(4)}" numOctaves="2" seed="${seed % 71}"/><feDisplacementMap in="SourceGraphic" scale="${f(L * 0.03)}" xChannelSelector="R" yChannelSelector="G"/></filter>
       <mask id="${id}-m" maskUnits="userSpaceOnUse" x="${f(-W * 1.6)}" y="${f(-L * 1.1)}" width="${f(W * 3.2)}" height="${f(L * 1.4)}">
-        <path d="${outline}" fill="#fff"/><g fill="#000">${cuts}</g>
+        <g filter="url(#${id}-wob)"><path d="${outline}" fill="#fff"/><g fill="#000">${cuts}</g></g>
       </mask>`;
     const body = `
       <path d="M0 0 C ${f(W * 0.05)} ${f(L * 0.4)}, ${f(-W * 0.1)} ${f(L * 0.8)}, ${f(-W * 0.05)} ${f(L * 1.6)}" fill="none" stroke="${d2}" stroke-width="${f(L * 0.03)}" stroke-linecap="round"/>
       <path d="M0 0 C ${f(W * 0.05)} ${f(L * 0.4)}, ${f(-W * 0.1)} ${f(L * 0.8)}, ${f(-W * 0.05)} ${f(L * 1.6)}" fill="none" stroke="${hi}" stroke-opacity="0.25" stroke-width="${f(L * 0.008)}" stroke-linecap="round" transform="translate(${f(-L * 0.006)} 0)"/>
       <g mask="url(#${id}-m)">
         <path d="${outline}" fill="url(#${id}-g)"/>
+        <g fill="${CREAM}" filter="url(#${id}-marble)">${sector}</g>
+        <g fill="${d1}" opacity="0.9" filter="url(#${id}-soft)">${fleck}</g>
+        <g fill="${BUTTER}" opacity="0.9" filter="url(#${id}-marble)">${streak}</g>
+        <g fill="${CREAM}" opacity="0.92" filter="url(#${id}-soft)">${speck}</g>
         <g fill="none" stroke="${hi}" stroke-linecap="round">${bands}</g>
         <path d="${outline}" fill="url(#${id}-sh)"/>
         <path d="${outline}" fill="url(#${id}-gloss)"/>
@@ -104,28 +152,28 @@
   }
 
   const TONES = [
-    ['#245c33', '#0a2214', '#6fae6a'],
-    ['#2a6438', '#0b2616', '#7dbb74'],
-    ['#1e4f2c', '#071a0e', '#5f9c5d'],
+    ['#2c6a26', '#0f2f12', '#9ccf6e'],
+    ['#33772b', '#123614', '#a8d878'],
+    ['#255d22', '#0b250e', '#8cc062'],
   ];
 
   function drawMonsteras(svg) {
     const w = root.innerWidth, h = root.innerHeight;
     const S = Math.max(w, h);
-    // [x, y, length, rotation (deg), seed, tone, opacity, blur]
+    // [x, y, length, rotation (deg), seed, tone, opacity, blur, variegation]
     const place = [
-      [w * 0.04, h * 1.06, S * 0.36, 40, 11, 2, 0.6, 2.2],     // back, bottom-left
-      [w * -0.02, h * 0.80, S * 0.30, 64, 23, 0, 0.8, 0],      // front, bottom-left
-      [w * 1.03, h * 1.0, S * 0.40, -44, 37, 1, 0.75, 0],      // bottom-right
-      [w * 0.02, h * -0.04, S * 0.24, 128, 61, 0, 0.38, 1.4],   // top-left, behind the greeting
-      [w * 0.99, h * -0.02, S * 0.22, -140, 41, 2, 0.45, 1.8], // top-right, behind the clock
-      [w * 0.29, h * 0.80, S * 0.17, 34, 53, 1, 0.55, 1.2],    // peeking in beside the sphere, left
-      [w * 0.73, h * 0.36, S * 0.15, -58, 71, 2, 0.4, 2.0],    // peeking in beside the sphere, right
+      [w * 0.04, h * 1.06, S * 0.36, 40, 11, 2, 0.5, 2.2, 'thai'],     // back, bottom-left
+      [w * -0.02, h * 0.80, S * 0.30, 64, 23, 0, 0.7, 0, 'albo'],      // front, bottom-left
+      [w * 1.03, h * 1.0, S * 0.40, -44, 37, 1, 0.65, 0, 'thai'],      // bottom-right
+      [w * 0.02, h * -0.04, S * 0.24, 128, 61, 0, 0.24, 1.4, 'mix'],    // top-left, behind the greeting
+      [w * 0.99, h * -0.02, S * 0.22, -140, 41, 2, 0.26, 1.8, 'albo'], // top-right, behind the clock
+      [w * 0.29, h * 0.80, S * 0.17, 34, 53, 1, 0.5, 1.2, 'mix'],      // peeking in beside the sphere, left
+      [w * 0.73, h * 0.36, S * 0.15, -58, 71, 2, 0.35, 2.0, 'thai'],   // peeking in beside the sphere, right
     ];
     let defs = `<filter id="leaf-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="${f(S * 0.006)}" stdDeviation="${f(S * 0.008)}" flood-color="#000" flood-opacity="0.6"/></filter>`;
     let out = '';
-    place.forEach(([x, y, L, rot, seed, tone, op, blur], i) => {
-      const lf = leaf('lf' + i, L, seed, TONES[tone]);
+    place.forEach(([x, y, L, rot, seed, tone, op, blur, vari], i) => {
+      const lf = leaf('lf' + i, L, seed, TONES[tone], vari);
       if (blur) defs += `<filter id="lb${i}"><feGaussianBlur stdDeviation="${blur}"/></filter>`;
       defs += lf.defs;
       out += `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})" opacity="${op}" filter="url(#${blur ? 'lb' + i : 'leaf-shadow'})">${lf.body}</g>`;

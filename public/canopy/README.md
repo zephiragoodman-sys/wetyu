@@ -22,6 +22,7 @@ Everything I enter is saved **only in this browser on this Mac**. There are no a
 
 - The ring fills as you go. The seven dots are the last 7 days (bright = target met).
 - The number in the corner is your streak: days in a row you hit the target.
+- The **streaks** row under the habits shows, for each habit, how many days in a row you've hit the target, the last 14 days (bright = target met, dim = partly done), and your best streak ever.
 - Change targets in **Settings → Daily targets**.
 - Everything resets at midnight; your history stays.
 
@@ -38,11 +39,23 @@ The microphone uses the browser's built-in speech recognition, which Safari and 
 
 ### Next up (calendar)
 - Shows a countdown to your next event, a bar for today from 7 AM to 9 PM, and your largest free stretch.
-- **+ Add event** to add your own. Samples are shown until you turn them off in **Settings**.
+- **+ Add event** to add your own.
+- Click any event (or the big "next up" title) to change it. Hover over it and click **×** to remove it. Removing a sample just hides it; **Settings → Bring back hidden samples** undoes that.
+- Turn all samples off in **Settings**.
 - This is not connected to Google Calendar yet (see "Connecting Google later" below).
 
+### Favorite places
+- Shows whether each place is **open now**, **opens later today**, or is **closed today**, with a colored dot.
+- Click a place's name to set its weekly hours (there's a "Copy Monday to every day" shortcut). Leave a day blank if you're not sure.
+- **Maps** opens the place on Google Maps so you can check its current hours.
+- **+ Add place** for more; open a place and click **Delete** to remove it.
+- Hours are what you type in: they don't update by themselves if a place changes its schedule.
+
+### Choosing which cards show
+**Settings → Cards to show** turns Favorite places, Inbox, News and Goals on or off.
+
 ### Inbox
-Sample only for now. The buttons open Gmail and Google Calendar in a new tab.
+Off by default (turn it on in Settings). Sample only for now. The buttons open Gmail and Google Calendar in a new tab.
 
 ### News
 - **NPR** (Science, Technology, Health) is the default tab. **NYT** (Science, Space, Technology) and **All** are next to it.

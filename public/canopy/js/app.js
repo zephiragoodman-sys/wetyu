@@ -108,7 +108,7 @@
       else if (S.dayKey(st) === todayKey) { const h = Math.floor(mins / 60), m = mins % 60; big = `${h}h`; small = m ? `${m}m` : ''; }
       else { big = st.toLocaleDateString([], { weekday: 'short' }); small = ''; }
       box.innerHTML = `<div class="countdown"><span class="big">${esc(big)}</span><span class="small">${esc(small)}</span></div>
-        <div class="nu-title">${esc(ev.title)}</div>
+        <div class="nu-title"><button class="nu-edit" data-id="${esc(ev.id)}" title="Edit">${esc(ev.title)}</button><button class="x" data-id="${esc(ev.id)}" title="Remove" aria-label="Remove ${esc(ev.title)}">×</button></div>
         <div class="nu-sub">${esc(fmtTime(st))}${ev.who ? ' · with ' + esc(ev.who) : ''}</div>`;
     }
 
@@ -144,7 +144,7 @@
     $('#event-list').innerHTML = shown.map((e) => {
       const s = new Date(e.start);
       const day = S.dayKey(s) === todayKey ? '' : s.toLocaleDateString([], { weekday: 'short' }) + ' ';
-      return `<li><span class="t">${esc(day + shortTime(s))}</span><span>${esc(e.title)}${e.who ? ' · ' + esc(e.who) : ''}</span></li>`;
+      return `<li data-id="${esc(e.id)}"><button class="ev" title="Edit"><span class="t">${esc(day + shortTime(s))}</span><span class="ev-t">${esc(e.title)}${e.who ? ' · ' + esc(e.who) : ''}</span></button><button class="x" title="Remove" aria-label="Remove ${esc(e.title)}">×</button></li>`;
     }).join('') || '<li class="muted">Nothing else coming up.</li>';
     $('#cal-sample-note').style.display = S.get().settings.samples ? '' : 'none';
   }
@@ -175,8 +175,7 @@
     const d = S.dayHabits();
     const t = S.get().settings.targets;
     $('#habits').innerHTML = S.HABITS.map((h) => {
-      const v = d[h.id] || 0, p = S.progress(h.id), st = S.streak(h.id);
-      const week = S.lastDays(h.id, 7).map((x) => `<i class="${x.met ? 'on' : x.p > 0 ? 'part' : ''}" style="--c:${h.color}" title="${x.key}"></i>`).join('');
+      const v = d[h.id] || 0, p = S.progress(h.id);
       let value, controls, sub;
       if (h.id === 'vitamins') {
         value = v ? 'Taken' : 'Not yet'; sub = 'once a day';
@@ -195,10 +194,20 @@
           <div><div class="habit-name">${h.label}</div><div class="habit-val">${value}</div><div class="habit-sub">${sub}</div></div>
         </div>
         <div class="habit-controls">${controls}</div>
-        <div class="habit-foot"><span class="week">${week}</span><span class="streak" title="Days in a row">${st ? `${st} day${st === 1 ? '' : 's'}` : ''}</span></div>
       </div>`;
     }).join('');
+    renderStreaks();
     if (sphere) sphere.setLevels(Object.fromEntries(S.HABITS.map((h) => [h.id, S.progress(h.id)])));
+  }
+  function renderStreaks() {
+    $('#streaks').innerHTML = S.HABITS.map((h) => {
+      const cur = S.streak(h.id), best = Math.max(cur, S.bestStreak(h.id));
+      const days = S.lastDays(h.id, 14).map((x) => `<i class="${x.met ? 'on' : x.p > 0 ? 'part' : ''}" title="${x.key}"></i>`).join('');
+      return `<div class="streak-cell" style="--c:${h.color}">
+        <div class="streak-num"><b>${cur}</b><span>day${cur === 1 ? '' : 's'} in a row</span></div>
+        <div class="streak-days">${days}</div>
+        <div class="streak-best">${h.label} · best ${best}</div></div>`;
+    }).join('');
   }
   function applyHabit(id, mode, value, quiet) {
     const before = S.progress(id);
@@ -250,25 +259,116 @@
   });
 
   // ---------- Events dialog ----------
-  $('#add-event').addEventListener('click', () => {
+  let editingEvent = null;
+  function openEvent(ev) {
+    editingEvent = ev || null;
     $('#form-event').reset(); const f = $('#form-event').elements;
-    const n = new Date(); n.setMinutes(0, 0, 0); n.setHours(n.getHours() + 1);
-    f.date.value = S.dayKey(n); f.start.value = `${String(n.getHours()).padStart(2, '0')}:00`;
+    const two = (n) => String(n).padStart(2, '0');
+    const hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+    if (ev) {
+      const st = new Date(ev.start), en = new Date(ev.end || +st + 3600000);
+      f.title.value = ev.title; f.date.value = S.dayKey(st); f.start.value = hm(st); f.end.value = hm(en); f.who.value = ev.who || '';
+    } else {
+      const n = new Date(); n.setMinutes(0, 0, 0); n.setHours(n.getHours() + 1);
+      f.date.value = S.dayKey(n); f.start.value = `${two(n.getHours())}:00`;
+    }
+    $('#event-dlg-title').textContent = ev ? 'Edit event' : 'Add event';
+    $('#event-delete').style.display = ev ? '' : 'none';
     $('#dlg-event').showModal();
+  }
+  const findEvent = (id) => S.allEvents().find((e) => e.id === id);
+  $('#add-event').addEventListener('click', () => openEvent(null));
+  $('#calendar-card').addEventListener('click', (e) => {
+    const x = e.target.closest('.x'); const ed = e.target.closest('.ev, .nu-edit');
+    const id = (x || ed) && ((x || ed).dataset.id || (x || ed).closest('li')?.dataset.id);
+    if (!id) return;
+    const ev = findEvent(id); if (!ev) return;
+    if (x) { S.removeEvent(id); renderCalendar(); toast(`Removed “${ev.title}”.`); }
+    else openEvent(ev);
   });
   $('#dlg-event').addEventListener('close', () => {
-    if ($('#dlg-event').returnValue !== 'ok') return;
+    const v = $('#dlg-event').returnValue;
+    if (v === 'delete' && editingEvent) { S.removeEvent(editingEvent.id); renderCalendar(); return; }
+    if (v !== 'ok') return;
     const f = $('#form-event').elements;
     const start = new Date(`${f.date.value}T${f.start.value}`);
     const end = f.end.value ? new Date(`${f.date.value}T${f.end.value}`) : new Date(+start + 60 * 60000);
-    S.addEvent({ title: f.title.value.trim(), start: start.toISOString(), end: (end > start ? end : new Date(+start + 30 * 60000)).toISOString(), who: f.who.value.trim() });
-    renderCalendar(); toast('Event added.');
+    const data = { title: f.title.value.trim(), start: start.toISOString(), end: (end > start ? end : new Date(+start + 30 * 60000)).toISOString(), who: f.who.value.trim() };
+    if (editingEvent && !editingEvent.sample) S.updateEvent(editingEvent.id, data);
+    else { if (editingEvent) S.removeEvent(editingEvent.id); S.addEvent(data); }
+    renderCalendar(); toast(editingEvent ? 'Event updated.' : 'Event added.');
   });
+
+  // ---------- Favorite places ----------
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const t12 = (hm) => { const [h, m] = hm.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: m ? '2-digit' : undefined }); };
+  function renderPlaces() {
+    const list = S.get().places;
+    $('#places').innerHTML = list.map((p) => {
+      const st = S.placeStatus(p);
+      const text = {
+        open: `Open now · until ${st.closes && t12(st.closes)}`,
+        later: `Opens ${st.opens && t12(st.opens)} today`,
+        'closed-now': 'Closed for today',
+        'closed-today': 'Closed today',
+        unknown: 'Hours not set',
+      }[st.state];
+      const cls = { open: 'open', later: 'later', 'closed-now': 'closed', 'closed-today': 'closed', unknown: 'unknown' }[st.state];
+      const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.where || p.name);
+      return `<li><span class="dot ${cls}"></span><button class="place-name" data-id="${esc(p.id)}" title="Edit hours">${esc(p.name)}</button>
+        <span class="place-status ${cls}">${esc(text)}</span><a class="maps" href="${maps}" target="_blank" rel="noopener" title="Check on Google Maps">Maps</a></li>`;
+    }).join('') || '<li class="muted">Add a place to see if it’s open.</li>';
+  }
+  let editingPlace = null;
+  function openPlace(p) {
+    editingPlace = p ? p.id : null;
+    const f = $('#form-place').elements;
+    f.pname.value = p ? p.name : ''; f.where.value = p ? p.where || '' : '';
+    const h = (p && p.hours) || {};
+    $('#hours-rows').innerHTML = DAYS.map((d, i) => {
+      const v = h[i];
+      return `<div class="hrow" data-d="${i}"><span class="dname">${d.slice(0, 3)}</span>
+        <input type="time" class="ho" value="${Array.isArray(v) ? v[0] : ''}" aria-label="${d} opens">
+        <span class="muted">to</span>
+        <input type="time" class="hc" value="${Array.isArray(v) ? v[1] : ''}" aria-label="${d} closes">
+        <label class="check small"><input type="checkbox" class="hx" ${v === 'closed' ? 'checked' : ''}> Closed</label></div>`;
+    }).join('') + '<button type="button" class="link-btn" id="copy-mon">Copy Monday to every day</button>';
+    $('#place-dlg-title').textContent = p ? p.name : 'Add place';
+    $('#place-delete').style.display = p ? '' : 'none';
+    $('#dlg-place').showModal();
+  }
+  $('#hours-rows').addEventListener('click', (e) => {
+    if (e.target.id !== 'copy-mon') return;
+    const rows = [...document.querySelectorAll('.hrow')]; const m = rows[1];
+    rows.forEach((r) => { r.querySelector('.ho').value = m.querySelector('.ho').value; r.querySelector('.hc').value = m.querySelector('.hc').value; r.querySelector('.hx').checked = m.querySelector('.hx').checked; });
+  });
+  $('#add-place').addEventListener('click', () => openPlace(null));
+  $('#places').addEventListener('click', (e) => { const b = e.target.closest('.place-name'); if (b) openPlace(S.get().places.find((p) => p.id === b.dataset.id)); });
+  $('#dlg-place').addEventListener('close', () => {
+    const v = $('#dlg-place').returnValue;
+    if (v === 'delete' && editingPlace) S.deletePlace(editingPlace);
+    if (v === 'ok') {
+      const f = $('#form-place').elements; const hours = {};
+      document.querySelectorAll('.hrow').forEach((r) => {
+        const d = r.dataset.d, o = r.querySelector('.ho').value, c = r.querySelector('.hc').value;
+        if (r.querySelector('.hx').checked) hours[d] = 'closed'; else if (o && c) hours[d] = [o, c];
+      });
+      S.upsertPlace({ ...(editingPlace ? { id: editingPlace } : {}), name: f.pname.value.trim(), where: f.where.value.trim(), hours });
+    }
+    renderPlaces();
+  });
+
+  // ---------- Cards on/off ----------
+  function applyCards() {
+    const c = S.get().settings.cards;
+    $('#places-card').hidden = !c.places; $('#inbox-card').hidden = !c.inbox; $('#news-card').hidden = !c.news; $('#goals-card').hidden = !c.goals;
+  }
 
   // ---------- Settings ----------
   $('#open-settings').addEventListener('click', () => {
     const s = S.get().settings, f = $('#form-settings').elements;
     f.name.value = s.name; f.city.value = s.city; f.units.value = s.units; f.samples.checked = s.samples;
+    f.c_places.checked = s.cards.places; f.c_inbox.checked = s.cards.inbox; f.c_news.checked = s.cards.news; f.c_goals.checked = s.cards.goals;
     f.t_water.value = s.targets.water; f.t_exercise.value = s.targets.exercise; f.t_steps.value = s.targets.steps;
     $('#dlg-settings').showModal();
   });
@@ -277,6 +377,7 @@
     const f = $('#form-settings').elements, s = S.get().settings;
     const cityChanged = s.city !== f.city.value.trim() || s.units !== f.units.value;
     s.name = f.name.value.trim(); s.city = f.city.value.trim(); s.units = f.units.value; s.samples = f.samples.checked;
+    s.cards = { places: f.c_places.checked, inbox: f.c_inbox.checked, news: f.c_news.checked, goals: f.c_goals.checked };
     s.targets.water = Math.max(1, +f.t_water.value || 8); s.targets.exercise = Math.max(5, +f.t_exercise.value || 30); s.targets.steps = Math.max(1000, +f.t_steps.value || 10000);
     S.save(); renderAll();
     if (cityChanged) loadWeather();
@@ -292,6 +393,7 @@
     catch { toast('That file isn’t a Canopy backup.'); }
     e.target.value = '';
   });
+  $('#restore-samples').addEventListener('click', () => { S.get().settings.hiddenSamples = []; S.save(); renderCalendar(); toast('Sample events are back.'); });
   $('#clear-events').addEventListener('click', () => { S.clearEvents(); renderCalendar(); toast('Your events were deleted.'); });
 
   // ---------- News ----------
@@ -370,7 +472,7 @@
 
   // ---------- Boot ----------
   let sphere = null;
-  function renderAll() { renderClock(); renderCalendar(); renderInbox(); renderHabits(); renderGoals(); }
+  function renderAll() { applyCards(); renderClock(); renderCalendar(); renderPlaces(); renderInbox(); renderHabits(); renderGoals(); }
 
   sphere = window.createSphere($('#sphere'), { groups: S.HABITS.map((h) => ({ id: h.id, color: h.color })) });
   $('#sphere-legend').innerHTML = S.HABITS.map((h) => `<span><i style="background:${h.color}"></i>${h.label}</span>`).join('');
@@ -386,7 +488,7 @@
     renderClock();
     if (S.dayKey() !== lastDay) { lastDay = S.dayKey(); renderAll(); } // new day: habits reset, streaks roll
   }, 1000 * 15);
-  setInterval(renderCalendar, 60 * 1000);
+  setInterval(() => { renderCalendar(); renderPlaces(); }, 60 * 1000);
   setInterval(loadWeather, 30 * 60 * 1000);
   setInterval(() => loadNews(false), 30 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderAll(); } });
